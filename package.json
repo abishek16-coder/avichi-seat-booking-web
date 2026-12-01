@@ -1,0 +1,17 @@
+{
+  "name": "avichi-theater",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Avichi College of Arts and Science AC Theatre seat booking app",
+  "scripts": {
+    "dev": "concurrently -n server,client -c magenta,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "seed": "npm --prefix server run seed",
+    "smoke": "node scripts/smoke.mjs",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
