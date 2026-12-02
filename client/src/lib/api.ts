@@ -72,6 +72,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   const payload = contentType.includes('application/json') ? await response.json().catch(() => null) : await response.text().catch(() => '')
 
   if (!response.ok) {
+    if (auth && response.status === 401) {
+      setAdminToken(null)
+      window.dispatchEvent(new Event('avichi:admin-unauthorized'))
+    }
     let message = `Request failed (${response.status})`
     if (typeof payload === 'object' && payload !== null) {
       const record = payload as Record<string, unknown>
@@ -200,10 +204,10 @@ export const api = {
     return bookingFromPayload(unwrap<unknown>(payload))
   },
 
-  adminLogin: async (password: string): Promise<string> => {
+  adminLogin: async (username: string, password: string): Promise<string> => {
     const payload = await request<unknown>('/admin/login', {
       method: 'POST',
-      body: { username: 'admin', password },
+      body: { username, password },
       auth: false,
     })
     return extractToken(payload)

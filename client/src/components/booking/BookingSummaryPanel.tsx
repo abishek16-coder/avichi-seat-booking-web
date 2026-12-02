@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion'
 import { Clock, Info, Loader2, Ticket, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useHoldTimer } from '../../hooks/useHoldTimer'
@@ -27,83 +26,81 @@ export function BookingSummaryPanel({
   const hasTech = selectedSeats.some((seat) => String(seat.category).toLowerCase() === 'tech')
 
   return (
-    <aside className="glass-panel h-fit p-5 sm:p-6" aria-label="Booking summary">
+    <aside
+      className="rounded-2xl border border-white/[0.08] bg-[#161314] p-5 sm:p-6"
+      aria-label="Booking summary"
+    >
       <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Ticket className="h-4 w-4 text-[#7b7266]" aria-hidden="true" />
-          <h2 className="font-display text-xl text-[#1f1b16]">Your booking</h2>
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-champagne/80">
+            <Ticket className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-xl text-ivory">Your booking</h2>
         </div>
-        <span className="text-xs text-[#7b7266]">Free entry</span>
+        <span className="text-[12px] text-champagne/80">Free entry</span>
       </div>
 
-      <div className="mt-5 rounded-xl border border-[#1f1b16]/10 bg-[#faf8f5] p-4">
+      <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4">
         <div className="flex items-baseline justify-between">
-          <p className="text-xs text-[#7b7266]">Seats selected</p>
-          <p className="font-mono text-xs text-[#1f1b16]">
+          <p className="text-[12px] text-oatmeal/50">Seats selected</p>
+          <p className="font-mono text-xs text-champagne">
             {selectedSeats.length} / {maxSeats}
           </p>
         </div>
 
         {selectedSeats.length === 0 ? (
-          <p className="mt-4 flex items-center gap-2 text-sm text-[#5e554a]">
-            <Info className="h-4 w-4 text-[#7b7266]" aria-hidden="true" />
+          <p className="mt-4 flex items-center gap-2 text-sm text-oatmeal/50">
+            <Info className="h-4 w-4 text-champagne/50" aria-hidden="true" />
             Tap seats on the map to begin
           </p>
         ) : (
           <>
             <div className="mt-4 flex flex-wrap gap-2">
-              <AnimatePresence mode="popLayout">
-                {selectedSeats.map((seat) => (
-                  <motion.span
-                    key={seat.id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.75 }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 26 }}
-                    className="rounded-md border border-plum/20 bg-white px-2 py-1 font-mono text-xs text-plum"
-                  >
-                    {seatLabel(seat)}
-                  </motion.span>
-                ))}
-              </AnimatePresence>
+              {selectedSeats.map((seat) => (
+                <span
+                  key={seat.id}
+                  className="rounded-md border border-champagne/30 bg-champagne/10 px-2.5 py-1 font-mono text-[11px] text-champagne"
+                >
+                  {seatLabel(seat)}
+                </span>
+              ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#5e554a]">
+            <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-oatmeal/50">
               {hasVip && <span>VIP</span>}
               {hasTech && <span>Technical / Viscom</span>}
             </div>
           </>
         )}
 
-        <div className="mt-4 flex items-center justify-between border-t border-[#1f1b16]/10 pt-3">
-          <span className="text-xs text-[#5e554a]">Total payable</span>
-          <span className="font-display text-xl text-[#1f1b16]">₹0</span>
+        <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+          <span className="text-[12px] text-oatmeal/50">Total payable</span>
+          <span className="font-display text-2xl text-ivory">₹0</span>
         </div>
       </div>
 
       {selectedSeats.length > 0 && (
-        <div className="mt-4 rounded-xl border border-[#1f1b16]/10 bg-white p-4">
+        <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-4">
           <div className="flex items-center justify-between text-xs">
-            <span className="inline-flex items-center gap-2 text-[#5e554a]">
-              {isHolding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5" />}
+            <span className="inline-flex items-center gap-2 text-oatmeal/55">
+              {isHolding ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Clock className="h-3.5 w-3.5 text-champagne/70" />}
               {isHolding ? 'Holding your seats…' : timer.active ? 'Seats held for' : timer.expired ? 'Hold expired' : 'Reservation'}
             </span>
-            <span className={`font-mono font-medium ${timer.expired ? 'text-[#b42318]' : 'text-[#1f1b16]'}`}>
+            <span className={`font-mono font-medium ${timer.expired ? 'text-red-300' : 'text-champagne'}`}>
               {timer.active ? timer.formatted : timer.expired ? '00:00' : '—'}
             </span>
           </div>
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#e9e3db]">
-            <motion.div
-              className={`h-full rounded-full ${timer.expired ? 'bg-[#b42318]' : 'bg-plum'}`}
-              initial={false}
-              animate={{ width: `${timer.active ? timer.percent : 0}%` }}
-              transition={{ duration: 0.4, ease: 'linear' }}
+          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/10">
+            <div
+              className={`h-full rounded-full transition-[width] duration-500 ease-linear ${
+                timer.expired ? 'bg-red-400' : 'bg-champagne'
+              }`}
+              style={{ width: `${timer.active ? timer.percent : 0}%` }}
             />
           </div>
           <button
             type="button"
             onClick={onClear}
-            className="mt-3 inline-flex items-center gap-2 text-xs text-[#5e554a] transition-colors hover:text-[#b42318]"
+            className="mt-3 inline-flex items-center gap-2 text-[12px] text-oatmeal/50 transition-colors hover:text-red-300"
           >
             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             Clear selection
@@ -113,7 +110,7 @@ export function BookingSummaryPanel({
 
       <div className="mt-5">
         {form ?? (
-          <div className="rounded-xl border border-dashed border-[#1f1b16]/15 p-6 text-center text-sm text-[#5e554a]">
+          <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-sm text-oatmeal/45">
             Select seats to continue
           </div>
         )}

@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion'
-import { CalendarDays, Clock, MapPin } from 'lucide-react'
+import { CalendarDays, Clock, MapPin, Ticket } from 'lucide-react'
 import { formatDate, formatTime } from '../../lib/format'
 import type { EventInfo } from '../../types'
 import { LineSkeleton } from '../ui/Skeletons'
@@ -11,6 +10,7 @@ type EventStripProps = {
 
 export function EventStrip({ event, loading = false }: EventStripProps) {
   const items = [
+    { icon: Ticket, label: 'Entry', value: 'Free' },
     { icon: CalendarDays, label: 'Date', value: formatDate(event?.event_date) },
     { icon: Clock, label: 'Time', value: formatTime(event?.event_time) },
     {
@@ -21,28 +21,19 @@ export function EventStrip({ event, loading = false }: EventStripProps) {
   ]
 
   return (
-    <div className="grid gap-px overflow-hidden rounded-xl border border-[#1f1b16]/10 bg-[#e9e3db] sm:grid-cols-3">
-      <div className="flex items-center gap-3 bg-[#faf8f5] px-5 py-4 transition-colors hover:bg-white">
-        <motion.span
-          animate={{ scale: [1, 1.35, 1], opacity: [0.85, 1, 0.85] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="h-2 w-2 rounded-full bg-plum"
-          aria-hidden="true"
-        />
-        <div>
-          <p className="text-xs text-[#7b7266]">Admission</p>
-          <p className="mt-1 text-sm font-medium text-[#1f1b16]">Free entry</p>
-        </div>
-      </div>
+    <div className="grid overflow-hidden rounded-xl border border-white/10 bg-[#0f0d0e]/55 backdrop-blur-sm sm:grid-cols-2 lg:grid-cols-4">
       {items.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="flex items-start gap-3 bg-[#faf8f5] px-5 py-4 transition-colors hover:bg-white">
-          <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#7b7266]" aria-hidden="true" />
+        <div
+          key={label}
+          className="flex items-start gap-3 border-b border-white/[0.08] px-5 py-4 last:border-b-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 sm:[&:nth-child(n+3)]:border-b-0 lg:border-b-0 lg:[&:nth-child(2n)]:border-r lg:last:border-r-0"
+        >
+          <Icon className="mt-0.5 h-4 w-4 shrink-0 text-champagne/70" aria-hidden="true" />
           <div className="min-w-0">
-            <p className="text-xs text-[#7b7266]">{label}</p>
+            <p className="text-[11px] text-oatmeal/50">{label}</p>
             {loading ? (
-              <LineSkeleton className="mt-2 h-4 w-28" />
+              <LineSkeleton className="mt-2 h-4 w-24" />
             ) : (
-              <p className="mt-1 truncate text-sm font-medium text-[#1f1b16]">{value}</p>
+              <p className="mt-1 truncate text-[13px] leading-snug text-ivory/90">{value}</p>
             )}
           </div>
         </div>

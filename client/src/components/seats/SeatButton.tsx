@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { isSeatSelectable } from '../../context/BookingContext'
 import { seatLabel } from '../../lib/format'
 import type { Seat } from '../../types'
@@ -19,26 +18,27 @@ export function SeatButton({ seat, selected, sessionId, onToggle, compact = fals
   const isBooked = status === 'booked'
   const isVip = category === 'vip'
   const isTech = category === 'tech'
+  const isReserved = isVip || isTech
   const heldByOther = Boolean(seat.held_by && String(seat.held_by) !== sessionId)
   const disabled = !isSeatSelectable(seat, sessionId)
 
   const visual = selected
-    ? 'border-plum bg-plum text-white'
+    ? 'border-champagne bg-champagne text-[#2a0a12]'
     : isBlocked
-      ? 'striped-blocked border-[#1f1b16]/15 text-[#7b7266]'
+      ? 'striped-blocked border-white/10 text-oatmeal/25'
       : isBooked
-        ? 'border-[#1f1b16]/10 bg-[#e9e3db] text-[#a49b90]'
+        ? 'border-white/[0.06] bg-white/[0.03] text-stone/25'
         : heldByOther
-          ? 'border-[#1f1b16]/10 bg-[#f0ece6] text-[#a49b90]'
+          ? 'border-white/10 bg-white/[0.06] text-stone/40'
           : isVip
-            ? 'border-[#8a6a3f] bg-[#f2e8d9] text-[#5a4424] hover:bg-[#eadcc6]'
+            ? 'border-gold/50 bg-gold/[0.12] text-champagne hover:border-gold hover:bg-gold/20'
             : isTech
-              ? 'border-[#5e554a] bg-[#e7e1da] text-[#1f1b16] hover:bg-[#ded6cd]'
-              : 'border-[#1f1b16]/15 bg-white text-[#1f1b16] hover:bg-[#f4f0ea]'
+              ? 'border-stone/30 bg-stone/[0.08] text-stone hover:border-stone/60 hover:bg-stone/15'
+              : 'border-white/[0.14] bg-white/[0.035] text-oatmeal/70 hover:border-champagne/60 hover:bg-champagne/10 hover:text-ivory'
 
   const label = seatLabel(seat)
   const tooltip = isBlocked
-    ? `${label} · Blocked`
+    ? `${label} — ${isReserved ? 'Reserved for VIP or Viscom crew' : 'Blocked'}`
     : isBooked
       ? `${label} · Booked`
       : heldByOther
@@ -49,22 +49,20 @@ export function SeatButton({ seat, selected, sessionId, onToggle, compact = fals
 
   return (
     <Tooltip label={tooltip}>
-      <motion.button
+      <button
         type="button"
         aria-label={tooltip}
         aria-pressed={selected}
         disabled={disabled}
         onClick={() => onToggle(seat)}
-        whileHover={disabled ? undefined : { scale: 1.12, y: -2 }}
-        whileTap={disabled ? undefined : { scale: 0.9 }}
-        animate={selected ? { scale: [1, 1.16, 1] } : { scale: 1 }}
-        transition={{ type: 'spring', stiffness: 450, damping: 24 }}
-        className={`relative grid place-items-center rounded-t-lg rounded-b-md border text-[11px] font-medium transition-colors duration-150 disabled:cursor-not-allowed ${
-          compact ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-8 w-8 sm:h-9 sm:w-9'
-        } ${visual} ${selected ? 'shadow-sm ring-2 ring-plum/25 ring-offset-1' : ''}`}
+        className={`relative grid place-items-center rounded-t-lg rounded-b-sm border font-semibold tabular-nums shadow-[inset_0_1px_0_rgba(244,239,231,0.12)] transition-colors duration-150 disabled:cursor-not-allowed ${
+          compact
+            ? 'h-[clamp(24px,3.4cqw,28px)] w-[clamp(24px,3.4cqw,28px)] text-[11px]'
+            : 'h-[clamp(24px,4.4cqw,34px)] w-[clamp(24px,4.4cqw,34px)] text-[11px]'
+        } ${visual}`}
       >
         {seat.number}
-      </motion.button>
+      </button>
     </Tooltip>
   )
 }

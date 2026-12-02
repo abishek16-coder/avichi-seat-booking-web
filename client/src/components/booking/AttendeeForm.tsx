@@ -37,9 +37,9 @@ export function AttendeeForm({ onSubmit, submitting = false, disabled = false }:
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      <div className="flex items-center gap-2 border-b border-[#1f1b16]/10 pb-3">
-        <UserRound className="h-4 w-4 text-[#7b7266]" aria-hidden="true" />
-        <h3 className="font-display text-lg text-[#1f1b16]">Attendee details</h3>
+      <div className="flex items-center gap-2 border-b border-white/10 pb-3">
+        <UserRound className="h-4 w-4 text-champagne/60" aria-hidden="true" />
+        <h3 className="font-display text-lg text-ivory">Attendee details</h3>
       </div>
 
       <div>
@@ -56,7 +56,7 @@ export function AttendeeForm({ onSubmit, submitting = false, disabled = false }:
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? 'attendee-name-error' : undefined}
         />
-        {errors.name && <p id="attendee-name-error" className="mt-2 text-xs text-[#b42318]">{errors.name}</p>}
+        {errors.name && <p id="attendee-name-error" className="mt-2 text-xs text-red-300">{errors.name}</p>}
       </div>
 
       <div>
@@ -69,28 +69,30 @@ export function AttendeeForm({ onSubmit, submitting = false, disabled = false }:
           placeholder="9876543210"
           inputMode="numeric"
           pattern="[6-9][0-9]{9}"
-          className="field-input"
+          className="field-input font-mono tabular-nums"
           autoComplete="tel"
           disabled={disabled}
           aria-invalid={Boolean(errors.phone)}
           aria-describedby={errors.phone ? 'attendee-phone-error' : 'attendee-phone-hint'}
         />
         {errors.phone ? (
-          <p id="attendee-phone-error" className="mt-2 text-xs text-[#b42318]">{errors.phone}</p>
+          <p id="attendee-phone-error" className="mt-2 text-xs text-red-300">{errors.phone}</p>
         ) : (
-          <p id="attendee-phone-hint" className="mt-2 text-xs text-[#7b7266]">10 digits, starting with 6–9</p>
+          <p id="attendee-phone-hint" className="mt-2 text-[11px] text-oatmeal/35">10 digits, starting with 6–9</p>
         )}
       </div>
 
-      <button
-        type="submit"
-        disabled={disabled || submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-plum px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-plum-deep disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {submitting ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ArrowRight className="h-4 w-4" aria-hidden="true" />}
+      <button type="submit" disabled={disabled || submitting} className="btn-primary group w-full">
+        {submitting ? (
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        ) : (
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+        )}
         {submitting ? 'Confirming…' : 'Confirm free booking'}
       </button>
-      <p className="text-center text-xs text-[#7b7266]">No payment is required for this event</p>
+      <p className="text-center text-[11px] text-oatmeal/40">
+        No payment is required for this event
+      </p>
     </form>
   )
 }

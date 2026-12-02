@@ -51,9 +51,9 @@ npm run dev
 
 | Area | Seats | Count | Public booking |
 | --- | --- | --- | --- |
-| Technical Team (Viscom) | A1–A8 | 8 | Admin assignment only |
-| VIP | A9–A14 | 6 | Requires VIP access code |
-| General | B1–J14 | 126 | Open, max 6 per booking |
+| Technical Team (Viscom) | A1-A8, B1-B8 | 16 | Admin assignment only |
+| VIP | A9-A14, B9-B14 | 12 | Admin assignment only |
+| General | C1-J14 | 112 | Open, max 6 per booking |
 
 There is **no ticket price** — entry is free.
 
@@ -131,7 +131,7 @@ Headings use **Cormorant Garamond**; body copy uses **Inter**.
 
 ## Verification checklist
 
-- [ ] 140 seats exist: 8 tech, 6 VIP, 126 general
+- [ ] 140 seats exist: 16 tech, 12 VIP, 112 general; rows A-B are blocked
 - [ ] Two browsers holding the same seat → second receives a conflict and sees the live update
 - [ ] Booking succeeds with only name + phone; invalid mobile numbers are rejected
 - [ ] Tech seats cannot be booked publicly; wrong VIP codes are rejected; max 6 is enforced

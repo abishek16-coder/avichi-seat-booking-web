@@ -54,62 +54,66 @@ export function AdminPage() {
   if (!isAuthenticated) return <AdminLogin />
 
   return (
-    <main className="section-shell bg-white py-10 text-[#1f1b16] sm:py-14">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-[#7b7266]">Avichi College of Arts and Science</p>
-          <h1 className="mt-2 font-display text-4xl text-[#1f1b16] sm:text-5xl">Admin desk</h1>
-          <p className="mt-2 text-sm text-[#5e554a]">
-            AC Theatre · Manage allocations, bookings and event details.
-          </p>
+    <main className="relative pb-20 pt-28 sm:pt-32">
+      <div className="section-shell">
+        <div className="flex flex-wrap items-start justify-between gap-5">
+          <div>
+            <p className="eyebrow">Admin desk</p>
+            <h1 className="mt-4 font-display text-[clamp(2.4rem,5vw,4rem)] leading-[0.98] tracking-[-0.035em] text-ivory">
+              Run the evening
+            </h1>
+            <p className="mt-3 max-w-xl text-sm text-oatmeal/50">
+              Manage seat allocations, attendee records, and event details for the AC Theatre.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportButton filters={filters} />
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-[12px] text-oatmeal/70 transition-colors hover:border-champagne/40 hover:text-ivory"
+            >
+              <RefreshCw className={`h-4 w-4 text-champagne/60 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                logout()
+                showToast('You have been signed out.', 'info', 'Admin desk')
+              }}
+              className="inline-flex items-center gap-2 rounded-lg border border-red-400/20 bg-red-400/[0.04] px-4 py-2.5 text-[12px] text-red-300 transition-colors hover:bg-red-400/10"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              Sign out
+            </button>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ExportButton filters={filters} />
-          <button
-            type="button"
-            onClick={() => void refresh()}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-2 text-sm text-[#1f1b16] transition-colors hover:bg-[#f4f0ea]"
-          >
-            <RefreshCw className={`h-4 w-4 text-[#5e554a] ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            Refresh
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              logout()
-              showToast('You have been signed out.', 'info', 'Admin desk')
+
+        <div className="mt-8">
+          {loading && !stats ? <CardSkeleton count={6} /> : <StatsCards stats={stats} />}
+        </div>
+
+        <div className="mt-6 grid gap-6 xl:grid-cols-2">
+          <AdminSeatManager seats={seats} onChanged={refresh} />
+          <EventSettingsForm
+            event={adminEvent}
+            onSaved={(saved) => {
+              setAdminEvent(saved)
+              setEvent(saved)
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#b42318]/20 bg-white px-4 py-2 text-sm text-[#b42318] transition-colors hover:bg-[#b42318]/5"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            Sign out
-          </button>
+          />
         </div>
-      </div>
 
-      <div className="mt-8">
-        {loading && !stats ? <CardSkeleton count={6} /> : <StatsCards stats={stats} />}
-      </div>
+        <div className="mt-6">
+          <BookingsTable bookings={bookings} onFiltersChange={setFilters} />
+        </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-2">
-        <AdminSeatManager seats={seats} onChanged={refresh} />
-        <EventSettingsForm
-          event={adminEvent}
-          onSaved={(saved) => {
-            setAdminEvent(saved)
-            setEvent(saved)
-          }}
-        />
+        <p className="mt-8 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-oatmeal/40">
+          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+          Admin access uses a bearer token
+        </p>
       </div>
-
-      <div className="mt-6">
-        <BookingsTable bookings={bookings} onFiltersChange={setFilters} />
-      </div>
-
-      <p className="mt-8 flex items-center gap-2 border-t border-[#1f1b16]/10 pt-4 text-xs text-[#7b7266]">
-        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-        Admin access uses a bearer token.
-      </p>
     </main>
   )
 }

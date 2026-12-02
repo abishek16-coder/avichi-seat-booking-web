@@ -5,10 +5,10 @@ import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pa
 function ZoomControls() {
   const { zoomIn, zoomOut, resetTransform } = useControls()
   const buttonClass =
-    'grid h-8 w-8 place-items-center rounded-lg border border-[#1f1b16]/10 bg-white text-[#5e554a] transition-colors hover:bg-[#f4f0ea]'
+    'grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-[#161314]/90 text-oatmeal/70 transition-colors hover:border-champagne/50 hover:text-ivory'
 
   return (
-    <div className="absolute right-3 top-3 z-20 flex flex-col gap-1" aria-label="Seat map zoom controls">
+    <div className="absolute right-3 top-3 z-20 flex flex-row gap-1.5" aria-label="Seat map zoom controls">
       <button type="button" className={buttonClass} onClick={() => zoomIn(0.35)} aria-label="Zoom in on seat map">
         <Plus className="h-4 w-4" />
       </button>
@@ -29,7 +29,7 @@ export function ZoomWrapper({ children, className = '' }: { children: ReactNode;
         initialScale={1}
         minScale={0.7}
         maxScale={3}
-        centerOnInit
+        centerOnInit={false}
         wheel={{ step: 0.12 }}
         pinch={{ step: 6 }}
         doubleClick={{ step: 0.5 }}
@@ -37,7 +37,7 @@ export function ZoomWrapper({ children, className = '' }: { children: ReactNode;
       >
         <TransformComponent
           wrapperClass="h-full w-full cursor-grab active:cursor-grabbing"
-          contentClass="h-full w-full"
+          contentClass="h-full min-w-[460px] w-full"
         >
           {children}
         </TransformComponent>

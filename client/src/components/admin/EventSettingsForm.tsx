@@ -73,33 +73,36 @@ export function EventSettingsForm({ event, onSaved }: EventSettingsFormProps) {
   }
 
   return (
-    <section className="rounded-xl border border-[#1f1b16]/10 bg-white p-6" aria-labelledby="event-settings-title">
-      <h2 id="event-settings-title" className="font-display text-2xl text-[#1f1b16]">Event settings</h2>
-      <p className="mt-1 text-sm text-[#5e554a]">Update public event details and access rules.</p>
+    <section
+      className="rounded-2xl border border-white/[0.08] bg-[#161314] p-6"
+      aria-labelledby="event-settings-title"
+    >
+      <h2 id="event-settings-title" className="font-display text-2xl text-ivory">Event settings</h2>
+      <p className="mt-1 text-sm text-oatmeal/50">Update public event details and access rules.</p>
 
       <form onSubmit={(submitEvent) => void save(submitEvent)} className="mt-5 grid gap-4 sm:grid-cols-2">
         <div className="sm:col-span-2">
-          <label htmlFor="event-name" className="mb-2 block text-sm text-[#5e554a]">Event name</label>
-          <input id="event-name" value={form.name} onChange={(e) => update('name', e.target.value)} className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20" placeholder="Annual Theatre Festival" />
+          <label htmlFor="event-name" className="field-label">Event name</label>
+          <input id="event-name" value={form.name} onChange={(e) => update('name', e.target.value)} className="field-input" placeholder="Annual Theatre Festival" />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="event-tagline" className="mb-2 block text-sm text-[#5e554a]">Tagline</label>
-          <input id="event-tagline" value={form.tagline} onChange={(e) => update('tagline', e.target.value)} className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20" placeholder="An evening of theatre, talent and tradition" />
+          <label htmlFor="event-tagline" className="field-label">Tagline</label>
+          <input id="event-tagline" value={form.tagline} onChange={(e) => update('tagline', e.target.value)} className="field-input" placeholder="An evening of theatre, talent and tradition" />
         </div>
         <div>
-          <label htmlFor="event-date" className="mb-2 block text-sm text-[#5e554a]">Event date</label>
-          <input id="event-date" type="date" value={form.event_date} onChange={(e) => update('event_date', e.target.value)} className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20" />
+          <label htmlFor="event-date" className="field-label">Event date</label>
+          <input id="event-date" type="date" value={form.event_date} onChange={(e) => update('event_date', e.target.value)} className="field-input" />
         </div>
         <div>
-          <label htmlFor="event-time" className="mb-2 block text-sm text-[#5e554a]">Event time</label>
-          <input id="event-time" value={form.event_time} onChange={(e) => update('event_time', e.target.value)} className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 text-sm text-[#1f1b16] tabular-nums placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20" placeholder="18:30" />
+          <label htmlFor="event-time" className="field-label">Event time</label>
+          <input id="event-time" value={form.event_time} onChange={(e) => update('event_time', e.target.value)} className="field-input font-mono tabular-nums" placeholder="18:30" />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="event-venue" className="mb-2 block text-sm text-[#5e554a]">Venue</label>
-          <input id="event-venue" value={form.venue} onChange={(e) => update('venue', e.target.value)} className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 text-sm text-[#1f1b16] placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20" placeholder="AC Theatre, Avichi College of Arts and Science" />
+          <label htmlFor="event-venue" className="field-label">Venue</label>
+          <input id="event-venue" value={form.venue} onChange={(e) => update('venue', e.target.value)} className="field-input" placeholder="AC Theatre, Avichi College of Arts and Science" />
         </div>
         <div>
-          <label htmlFor="event-max" className="mb-2 block text-sm text-[#5e554a]">Max seats per booking</label>
+          <label htmlFor="event-max" className="field-label">Max seats per booking</label>
           <input
             id="event-max"
             type="number"
@@ -107,25 +110,25 @@ export function EventSettingsForm({ event, onSaved }: EventSettingsFormProps) {
             max={20}
             value={form.max_seats_per_booking}
             onChange={(e) => update('max_seats_per_booking', e.target.value)}
-            className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 text-sm text-[#1f1b16] tabular-nums placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20"
+            className="field-input font-mono tabular-nums"
           />
         </div>
         <div>
-          <label htmlFor="event-vip-code" className="mb-2 block text-sm text-[#5e554a]">VIP access code</label>
+          <label htmlFor="event-vip-code" className="field-label">VIP access code</label>
           <div className="relative">
             <input
               id="event-vip-code"
               type={showCode ? 'text' : 'password'}
               value={form.vip_access_code}
               onChange={(e) => update('vip_access_code', e.target.value)}
-              className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-3 pr-12 text-sm text-[#1f1b16] placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20"
+              className="field-input pr-12 font-mono"
               placeholder="e.g. AVICHI-VIP"
               autoComplete="off"
             />
             <button
               type="button"
               onClick={() => setShowCode((current) => !current)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-[#7b7266] transition-colors hover:bg-[#f4f0ea] hover:text-[#1f1b16]"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-champagne/50 transition-colors hover:bg-white/10 hover:text-ivory"
               aria-label={showCode ? 'Hide VIP access code' : 'Show VIP access code'}
             >
               {showCode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -134,12 +137,8 @@ export function EventSettingsForm({ event, onSaved }: EventSettingsFormProps) {
         </div>
 
         <div className="flex items-center justify-end gap-3 sm:col-span-2">
-          <p className="mr-auto text-xs text-[#7b7266]">Free entry · no pricing configuration</p>
-          <button
-            type="submit"
-            disabled={busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2d002d] disabled:cursor-not-allowed disabled:opacity-50"
-          >
+          <p className="mr-auto text-[11px] text-oatmeal/40">Free entry · no pricing configuration</p>
+          <button type="submit" disabled={busy} className="btn-primary px-5 py-2.5 text-[12px]">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Save className="h-4 w-4" aria-hidden="true" />}
             {busy ? 'Saving' : 'Save settings'}
           </button>

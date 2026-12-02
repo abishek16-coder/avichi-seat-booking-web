@@ -1,6 +1,5 @@
-import confetti from 'canvas-confetti'
 import { AnimatePresence } from 'framer-motion'
-import { ArrowLeft, Info, Sparkles } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Clock, Info, MapPin, Ticket } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { AttendeeForm } from '../components/booking/AttendeeForm'
@@ -94,14 +93,6 @@ export function BookSeatsPage() {
       const booking = await submitBooking({ ...values, vipCode: hasVip ? vipCode : undefined })
       setConfirmed(booking)
       setVipCode('')
-      void confetti({
-        particleCount: 140,
-        spread: 78,
-        startVelocity: 42,
-        origin: { y: 0.58 },
-        colors: ['#3B0036', '#B89B72', '#DDC9B0', '#F3EADC', '#5C1A55'],
-        disableForReducedMotion: true,
-      })
     } catch (err) {
       const message = err instanceof ApiError ? err.message : 'Booking could not be completed.'
       showToast(message, 'error', 'Booking failed')
@@ -116,62 +107,76 @@ export function BookSeatsPage() {
   }
 
   return (
-    <main className="section-shell py-10 sm:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="mb-4 inline-flex items-center gap-1.5 text-xs text-plum/60 transition hover:text-plum"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back to home
-          </button>
-          <p className="text-[11px] font-bold uppercase tracking-[0.35em] text-plum">Seat booking</p>
-          <h1 className="mt-2 font-display text-4xl text-plum-deep sm:text-5xl">Reserve your evening</h1>
-          <p className="mt-2 max-w-2xl text-sm text-plum/70">
-            {event?.name ?? 'Avichi College of Arts and Science AC Theatre'} · {formatDate(event?.event_date)} at {formatTime(event?.event_time)} ·{' '}
-            {event?.venue ?? 'AC Theatre, Avichi College of Arts and Science'}
-          </p>
+    <main className="relative pb-20 pt-28 sm:pt-32">
+      <div className="section-shell">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="group mb-5 flex w-fit items-center gap-2 text-[12px] text-oatmeal/60 transition-colors hover:text-ivory"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-x-0.5" aria-hidden="true" />
+              Back to home
+            </button>
+            <p className="eyebrow">Seat booking</p>
+            <h1 className="mt-4 font-display text-[clamp(2.6rem,5.5vw,4.6rem)] leading-[0.98] tracking-[-0.035em] text-ivory">
+              Reserve your seat
+            </h1>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-oatmeal/55">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+                {formatDate(event?.event_date)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+                {formatTime(event?.event_time)}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+                {event?.venue ?? 'AC Theatre, Avichi College of Arts and Science'}
+              </span>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-[12px] text-oatmeal/60">
+            <span className="inline-flex items-center gap-1.5">
+              <Ticket className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+              Free entry
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Info className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+              Max {maxSeats} seats
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="pill border-plum/20 bg-plum/5 text-plum">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Free Entry
-          </span>
-          <span className="pill border-plum/20 bg-plum/5 text-plum">
-            <Info className="h-3.5 w-3.5" aria-hidden="true" />
-            Max {maxSeats} seats
-          </span>
-        </div>
-      </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px]">
-        <AuditoriumMap
-          id="seat-plan"
-          seats={seats}
-          selectedIds={selectedIds}
-          sessionId={sessionId}
-          onToggle={toggleSeat}
-          loading={seatsLoading}
-          error={error}
-        />
-
-        <div className="lg:sticky lg:top-24 lg:h-fit">
-          <BookingSummaryPanel
-            selectedSeats={selectedSeats}
-            heldUntil={heldUntil}
-            maxSeats={maxSeats}
-            isHolding={isHolding}
-            onClear={() => void clearSelection(true)}
-            form={
-              <AttendeeForm
-                onSubmit={(values) => void handleSubmit(values)}
-                submitting={submitting}
-                disabled={selectedIds.length === 0}
-              />
-            }
+        <div className="mt-9 grid gap-6 lg:grid-cols-[minmax(0,1fr)_370px] xl:grid-cols-[minmax(0,1fr)_400px]">
+          <AuditoriumMap
+            id="seat-plan"
+            seats={seats}
+            selectedIds={selectedIds}
+            sessionId={sessionId}
+            onToggle={toggleSeat}
+            loading={seatsLoading}
+            error={error}
           />
+
+          <div className="lg:sticky lg:top-24 lg:h-fit">
+            <BookingSummaryPanel
+              selectedSeats={selectedSeats}
+              heldUntil={heldUntil}
+              maxSeats={maxSeats}
+              isHolding={isHolding}
+              onClear={() => void clearSelection(true)}
+              form={
+                <AttendeeForm
+                  onSubmit={(values) => void handleSubmit(values)}
+                  submitting={submitting}
+                  disabled={selectedIds.length === 0}
+                />
+              }
+            />
+          </div>
         </div>
       </div>
 

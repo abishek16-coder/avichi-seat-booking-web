@@ -1,8 +1,8 @@
-import { Ban, Camera, Check, Crown, Loader2, RotateCcw, UserPlus } from 'lucide-react'
+﻿import { Ban, Camera, Check, Crown, Loader2, RotateCcw, UserPlus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { api, ApiError } from '../../lib/api'
 import { seatLabel } from '../../lib/format'
-import type { AdminSeatUpdate, Seat } from '../../types'
+import { SEAT_ROWS, type AdminSeatUpdate, type Seat } from '../../types'
 import { useToast } from '../ui/Toast'
 
 type Action = 'assign' | 'block' | 'unblock' | 'release' | null
@@ -23,8 +23,14 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
   const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const sortedSeats = useMemo(
-    () => [...seats].sort((a, b) => a.row.localeCompare(b.row) || a.number - b.number),
+  const seatRows = useMemo(
+    () =>
+      SEAT_ROWS.map((row) => ({
+        row,
+        seats: seats
+          .filter((seat) => String(seat.row).toUpperCase() === row)
+          .sort((a, b) => a.number - b.number),
+      })),
     [seats],
   )
   const activeSeat = seats.find((seat) => seat.id === activeId) ?? null
@@ -32,11 +38,12 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
   const seatClass = (seat: Seat) => {
     const status = String(seat.status).toLowerCase()
     const seatCategory = String(seat.category).toLowerCase()
-    if (status === 'blocked' || seatCategory === 'blocked') return 'border-[#b42318]/25 bg-[#b42318]/5 text-[#b42318] line-through decoration-[#b42318]/60 hover:bg-[#b42318]/10'
-    if (status === 'booked') return 'border-[#1f1b16]/10 bg-[#f4f0ea] text-[#7b7266] hover:bg-white'
-    if (seatCategory === 'vip') return 'border-plum bg-plum text-white hover:bg-[#2d002d]'
-    if (seatCategory === 'tech') return 'border-plum/35 bg-[#faf8f5] text-plum hover:bg-[#f4f0ea]'
-    return 'border-[#1f1b16]/15 bg-white text-[#1f1b16] hover:bg-[#f4f0ea]'
+    if (status === 'blocked' || seatCategory === 'blocked')
+      return 'border-red-400/25 bg-red-400/[0.06] text-red-300 line-through decoration-red-400/50 hover:bg-red-400/10'
+    if (status === 'booked') return 'border-white/[0.06] bg-white/[0.03] text-stone/30 hover:bg-white/[0.06]'
+    if (seatCategory === 'vip') return 'border-champagne bg-champagne text-plum-deep hover:bg-oat-light'
+    if (seatCategory === 'tech') return 'border-champagne/35 bg-champagne/[0.08] text-champagne hover:bg-champagne/15'
+    return 'border-white/[0.15] bg-white/[0.035] text-oatmeal/70 hover:bg-white/[0.07]'
   }
 
   const run = async (update: AdminSeatUpdate, successMessage: string) => {
@@ -69,67 +76,82 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
     }
     void run(
       { action: 'assign', category, name: name.trim(), phone: phone.trim() },
-      `${seatLabel(activeSeat!)} assigned to ${category.toUpperCase()}.`,
+      `${seatLabel(activeSeat!)} assigned to ${category === 'vip' ? 'VIP' : 'Technical'}.`,
     )
   }
 
   return (
-    <section className="rounded-xl border border-[#1f1b16]/10 bg-white p-6" aria-labelledby="seat-manager-title">
+    <section
+      className="rounded-2xl border border-white/[0.08] bg-[#161314] p-6"
+      aria-labelledby="seat-manager-title"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="seat-manager-title" className="font-display text-2xl text-[#1f1b16]">Seat manager</h2>
-          <p className="mt-1 text-sm text-[#5e554a]">Select a seat to assign, release or block it.</p>
+          <h2 id="seat-manager-title" className="font-display text-2xl text-ivory">Seat manager</h2>
+          <p className="mt-1 text-sm text-oatmeal/50">Rows A and B are reserved. Select a seat to assign VIP or Viscom crew.</p>
         </div>
-        <p className="text-sm text-[#5e554a] tabular-nums">{seats.length} seats</p>
+        <p className="font-mono text-xs text-champagne/60 tabular-nums">{seats.length} seats</p>
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-2">
-        {sortedSeats.map((seat) => (
-          <button
-            key={seat.id}
-            type="button"
-            onClick={() => {
-              setActiveId(seat.id)
-              setAction(null)
-              setName('')
-              setPhone('')
-            }}
-            aria-label={`Manage seat ${seatLabel(seat)}`}
-            aria-pressed={activeId === seat.id}
-            className={`grid h-9 w-9 place-items-center rounded-lg border text-xs font-medium tabular-nums transition-colors ${seatClass(seat)} ${
-              activeId === seat.id ? 'ring-2 ring-plum ring-offset-2 ring-offset-white' : ''
-            }`}
-          >
-            {seat.number}
-          </button>
+      <div className="mt-5 space-y-1.5">
+        {seatRows.map(({ row, seats: rowSeats }) => (
+          <div key={row} className="flex items-center gap-1.5">
+            <span className="w-3 shrink-0 text-center font-mono text-[10px] text-champagne/40">{row}</span>
+            <div className="grid flex-1 grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
+              {rowSeats.map((seat) => (
+                <button
+                  key={seat.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveId(seat.id)
+                    setAction(null)
+                    setName('')
+                    setPhone('')
+                  }}
+                  aria-label={`Manage seat ${seatLabel(seat)}`}
+                  aria-pressed={activeId === seat.id}
+                  className={`grid aspect-square w-full place-items-center rounded-md border text-[10px] font-semibold tabular-nums transition-colors sm:text-[11px] ${seatClass(seat)} ${
+                    activeId === seat.id ? 'ring-2 ring-champagne ring-offset-2 ring-offset-[#0f0d0e]' : ''
+                  }`}
+                >
+                  {seat.number}
+                </button>
+              ))}
+            </div>
+            <span className="w-3 shrink-0 text-center font-mono text-[10px] text-champagne/40">{row}</span>
+          </div>
         ))}
       </div>
 
+      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[11px] text-oatmeal/50">
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-white/15 bg-white/[0.035]" /> Available</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-champagne bg-champagne" /> VIP</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-champagne/35 bg-champagne/[0.08]" /> Technical</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-white/[0.06] bg-white/[0.03]" /> Booked</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border border-red-400/25 bg-red-400/[0.06]" /> Blocked</span>
+      </div>
+
       {activeSeat && (
-        <div className="mt-5 rounded-2xl border border-[#1f1b16]/10 bg-[#faf8f5] p-5">
+        <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.025] p-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <p className="text-xs text-[#7b7266]">Selected seat</p>
-              <p className="mt-1 font-display text-2xl text-[#1f1b16]">{seatLabel(activeSeat)}</p>
-              <p className="mt-1 text-xs text-[#5e554a]">
+              <p className="text-[12px] text-oatmeal/50">Selected seat</p>
+              <p className="mt-1.5 font-display text-2xl text-ivory">{seatLabel(activeSeat)}</p>
+              <p className="mt-1 text-xs capitalize text-oatmeal/50">
                 {String(activeSeat.category)} · {String(activeSeat.status)}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => setAction('assign')}
-                className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2d002d]"
-              >
+              <button type="button" onClick={() => setAction('assign')} className="btn-primary px-4 py-2.5 text-[12px]">
                 <UserPlus className="h-4 w-4" aria-hidden="true" /> Assign attendee
               </button>
               <button
                 type="button"
                 onClick={() => void run({ action: 'release' }, `${seatLabel(activeSeat)} released.`)}
                 disabled={busy}
-                className="inline-flex items-center gap-2 rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-2 text-sm text-[#1f1b16] transition-colors hover:bg-[#f4f0ea] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/[0.12] bg-white/[0.03] px-4 py-2.5 text-[12px] text-oatmeal/70 transition-colors hover:border-champagne/40 hover:text-ivory disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RotateCcw className="h-4 w-4 text-[#5e554a]" aria-hidden="true" /> Release
+                <RotateCcw className="h-4 w-4" aria-hidden="true" /> Release
               </button>
               <button
                 type="button"
@@ -139,10 +161,10 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
                   else void run({ action: 'block' }, `${seatLabel(activeSeat)} blocked.`)
                 }}
                 disabled={busy}
-                className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                   String(activeSeat.status).toLowerCase() === 'blocked' || String(activeSeat.category).toLowerCase() === 'blocked'
-                    ? 'border-[#1f1b16]/10 bg-white text-[#1f1b16] hover:bg-[#f4f0ea]'
-                    : 'border-[#b42318]/20 bg-white text-[#b42318] hover:bg-[#b42318]/5'
+                    ? 'border-white/[0.12] bg-white/[0.03] text-oatmeal/70 hover:text-ivory'
+                    : 'border-red-400/25 bg-red-400/[0.05] text-red-300 hover:bg-red-400/10'
                 }`}
               >
                 {String(activeSeat.status).toLowerCase() === 'blocked' || String(activeSeat.category).toLowerCase() === 'blocked' ? (
@@ -155,13 +177,15 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
           </div>
 
           {action === 'assign' && (
-            <div className="mt-5 space-y-4 border-t border-[#1f1b16]/10 pt-5">
+            <div className="mt-5 space-y-4 border-t border-white/10 pt-5">
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => setCategory('vip')}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm transition-colors ${
-                    category === 'vip' ? 'border-plum bg-plum text-white' : 'border-[#1f1b16]/10 bg-white text-[#5e554a] hover:bg-[#f4f0ea]'
+                  className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-[12px] transition-colors ${
+                    category === 'vip'
+                      ? 'border-champagne bg-champagne text-plum-deep'
+                      : 'border-white/[0.12] bg-white/[0.03] text-oatmeal/60 hover:text-ivory'
                   }`}
                 >
                   <Crown className="h-4 w-4" aria-hidden="true" /> VIP
@@ -169,8 +193,10 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
                 <button
                   type="button"
                   onClick={() => setCategory('tech')}
-                  className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm transition-colors ${
-                    category === 'tech' ? 'border-plum bg-plum text-white' : 'border-[#1f1b16]/10 bg-white text-[#5e554a] hover:bg-[#f4f0ea]'
+                  className={`inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-[12px] transition-colors ${
+                    category === 'tech'
+                      ? 'border-champagne bg-champagne text-plum-deep'
+                      : 'border-white/[0.12] bg-white/[0.03] text-oatmeal/60 hover:text-ivory'
                   }`}
                 >
                   <Camera className="h-4 w-4" aria-hidden="true" /> Viscom / Tech
@@ -178,29 +204,24 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="assign-name" className="mb-2 block text-sm text-[#5e554a]">Attendee name</label>
-                  <input id="assign-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Full name" className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-2 text-sm text-[#1f1b16] placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20" />
+                  <label htmlFor="assign-name" className="field-label">Attendee name</label>
+                  <input id="assign-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Full name" className="field-input" />
                 </div>
                 <div>
-                  <label htmlFor="assign-phone" className="mb-2 block text-sm text-[#5e554a]">Mobile number</label>
+                  <label htmlFor="assign-phone" className="field-label">Mobile number</label>
                   <input
                     id="assign-phone"
                     value={phone}
                     onChange={(event) => setPhone(event.target.value.replace(/[^\d]/g, '').slice(0, 10))}
                     placeholder="9876543210"
                     inputMode="numeric"
-                    className="w-full rounded-lg border border-[#1f1b16]/10 bg-white px-4 py-2 text-sm text-[#1f1b16] tabular-nums placeholder:text-[#7b7266] transition-colors focus:border-plum focus:ring-2 focus:ring-plum/20"
+                    className="field-input font-mono tabular-nums"
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => setAction(null)} className="rounded-lg px-4 py-2 text-sm text-[#5e554a] transition-colors hover:bg-[#f4f0ea] hover:text-[#1f1b16]">Cancel</button>
-                <button
-                  type="button"
-                  onClick={assign}
-                  disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-lg bg-plum px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2d002d] disabled:cursor-not-allowed disabled:opacity-50"
-                >
+                <button type="button" onClick={() => setAction(null)} className="btn-quiet text-[12px]">Cancel</button>
+                <button type="button" onClick={assign} disabled={busy} className="btn-primary px-4 py-2.5 text-[12px]">
                   {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
                   Assign seat
                 </button>
@@ -212,3 +233,4 @@ export function AdminSeatManager({ seats, onChanged }: AdminSeatManagerProps) {
     </section>
   )
 }
+

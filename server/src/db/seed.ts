@@ -1,14 +1,28 @@
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import { db } from './client';
 
+/** Front rows are held for invited VIPs and the Viscom technical crew. */
+const RESERVED_ROWS = new Set(['A', 'B']);
+
+function seatCategory(row: string, number: number): 'general' | 'vip' | 'tech' {
+  if (!RESERVED_ROWS.has(row)) return 'general';
+  return number <= 8 ? 'tech' : 'vip';
+}
+
 /**
- * Idempotent seed: existing seats, event and admin are left untouched so that
- * bookings/holds survive repeated runs.
+ * Idempotent seed: existing bookings survive repeated runs, while the front
+ * rows are kept blocked for VIP/Viscom allocation.
  */
 function seed(): void {
   const insertSeat = db.prepare(`
     INSERT OR IGNORE INTO seats (id, row, side, number, category, status, held_by, held_until, booked_by)
     VALUES (?, ?, ?, ?, ?, 'available', NULL, NULL, NULL)
+  `);
+  const reserveSeat = db.prepare(`
+    UPDATE seats
+    SET category = ?, status = 'blocked', held_by = NULL, held_until = NULL
+    WHERE id = ? AND status != 'booked'
   `);
 
   const seedAll = db.transaction(() => {
@@ -16,12 +30,16 @@ function seed(): void {
 
     for (const row of rows) {
       for (let number = 1; number <= 8; number += 1) {
-        const category = row === 'A' ? 'tech' : 'general';
-        insertSeat.run(`${row}${number}`, row, 'left', number, category);
+        const id = `${row}${number}`;
+        const category = seatCategory(row, number);
+        insertSeat.run(id, row, 'left', number, category);
+        if (RESERVED_ROWS.has(row)) reserveSeat.run(category, id);
       }
       for (let number = 9; number <= 14; number += 1) {
-        const category = row === 'A' ? 'vip' : 'general';
-        insertSeat.run(`${row}${number}`, row, 'right', number, category);
+        const id = `${row}${number}`;
+        const category = seatCategory(row, number);
+        insertSeat.run(id, row, 'right', number, category);
+        if (RESERVED_ROWS.has(row)) reserveSeat.run(category, id);
       }
     }
 
@@ -40,11 +58,20 @@ function seed(): void {
       Date.now(),
     );
 
-    const existingAdmin = db.prepare('SELECT id FROM admins WHERE username = ?').get('admin');
+    const adminUsername = (process.env.ADMIN_USERNAME ?? 'admin').trim() || 'admin';
+    const adminPassword = process.env.ADMIN_PASSWORD?.trim() || 'admin123';
+    const existingAdmin = db.prepare('SELECT id FROM admins WHERE username = ?').get(adminUsername) as
+      | { id: number }
+      | undefined;
     if (!existingAdmin) {
       db.prepare('INSERT INTO admins (username, password_hash) VALUES (?, ?)').run(
-        'admin',
-        bcrypt.hashSync('admin123', 10),
+        adminUsername,
+        bcrypt.hashSync(adminPassword, 10),
+      );
+    } else if (process.env.ADMIN_PASSWORD?.trim()) {
+      db.prepare('UPDATE admins SET password_hash = ? WHERE id = ?').run(
+        bcrypt.hashSync(adminPassword, 10),
+        existingAdmin.id,
       );
     }
   });
@@ -53,7 +80,7 @@ function seed(): void {
 
   const seatCount = (db.prepare('SELECT COUNT(*) AS count FROM seats').get() as { count: number }).count;
   const event = db.prepare('SELECT name FROM events WHERE id = 1').get() as { name: string };
-  console.log('Seed complete: ' + seatCount + ' seats, event "' + event.name + '", admin "admin".');
+  console.log('Seed complete: ' + seatCount + ' seats, event "' + event.name + '", admin "' + (process.env.ADMIN_USERNAME ?? 'admin') + '".');
 }
 
 try {

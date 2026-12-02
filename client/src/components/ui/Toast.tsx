@@ -19,9 +19,9 @@ const icons: Record<ToastKind, typeof Info> = {
 }
 
 const styles: Record<ToastKind, string> = {
-  success: 'border-emerald-300/30 text-emerald-100',
-  error: 'border-red-300/40 text-red-100',
-  info: 'border-oatmeal/30 text-oat-light',
+  success: 'border-emerald-300/25 text-emerald-200',
+  error: 'border-red-300/30 text-red-200',
+  info: 'border-champagne/25 text-champagne',
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        className="pointer-events-none fixed right-4 top-20 z-[120] flex w-[min(92vw,24rem)] flex-col gap-2"
+        className="pointer-events-none fixed right-4 top-24 z-[120] flex w-[min(92vw,24rem)] flex-col gap-2"
         aria-live="polite"
         aria-atomic="false"
       >
@@ -60,19 +60,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 initial={{ opacity: 0, x: 40, scale: 0.96 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}
                 exit={{ opacity: 0, x: 40, scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-                className={`pointer-events-auto flex gap-3 rounded-2xl border bg-plum-deep/95 p-4 shadow-glow-lg backdrop-blur-xl ${styles[toast.kind]}`}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+                className={`pointer-events-auto flex gap-3 rounded-xl border bg-[#1b1718] p-4 ${styles[toast.kind]}`}
                 role={toast.kind === 'error' ? 'alert' : 'status'}
               >
                 <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
-                  {toast.title && <p className="text-sm font-semibold">{toast.title}</p>}
-                  <p className="text-sm leading-snug text-oatmeal/90">{toast.message}</p>
+                  {toast.title && <p className="text-sm font-semibold text-ivory">{toast.title}</p>}
+                  <p className="text-sm leading-snug text-oatmeal/70">{toast.message}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
-                  className="rounded-lg p-1 text-oatmeal/60 transition hover:bg-oatmeal/10 hover:text-oat-light"
+                  className="rounded-lg p-1 text-oatmeal/45 transition hover:bg-white/10 hover:text-ivory"
                   aria-label="Dismiss notification"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />

@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, getAdminToken, setAdminToken } from '../lib/api'
 
 type AuthContextValue = {
   isAuthenticated: boolean
   token: string | null
-  login: (password: string) => Promise<void>
+  login: (username: string, password: string) => Promise<void>
   logout: () => void
 }
 
@@ -13,8 +13,8 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(() => getAdminToken())
 
-  const login = useCallback(async (password: string) => {
-    const nextToken = await api.adminLogin(password)
+  const login = useCallback(async (username: string, password: string) => {
+    const nextToken = await api.adminLogin(username, password)
     setAdminToken(nextToken)
     setToken(nextToken)
   }, [])
@@ -22,6 +22,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setAdminToken(null)
     setToken(null)
+  }, [])
+
+  useEffect(() => {
+    const handleUnauthorized = () => setToken(null)
+    window.addEventListener('avichi:admin-unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('avichi:admin-unauthorized', handleUnauthorized)
   }, [])
 
   const value = useMemo(

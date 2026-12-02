@@ -11,11 +11,14 @@ export function StatsCards({ stats }: { stats: AdminStats | null }) {
   ]
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
       {cards.map(({ label, value }) => (
-        <div key={label} className="rounded-xl border border-[#1f1b16]/10 bg-[#faf8f5] p-6">
-          <p className="text-sm text-[#5e554a]">{label}</p>
-          <p className="mt-3 font-display text-3xl text-[#1f1b16] tabular-nums">{value}</p>
+        <div
+          key={label}
+          className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-5"
+        >
+          <p className="text-[12px] text-oatmeal/50">{label}</p>
+          <p className="mt-4 font-display text-[2rem] leading-none text-ivory tabular-nums">{value}</p>
         </div>
       ))}
     </div>

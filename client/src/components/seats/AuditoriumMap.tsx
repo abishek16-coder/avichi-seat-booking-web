@@ -1,6 +1,5 @@
-import { motion } from 'framer-motion'
-import { AlertCircle } from 'lucide-react'
-import { SEAT_ROWS, type Seat } from '../../types'
+import { AlertCircle, Armchair, Rows3 } from 'lucide-react'
+import { SEAT_ROWS, TOTAL_SEATS, type Seat } from '../../types'
 import { SeatMapSkeleton } from '../ui/Skeletons'
 import { SeatButton } from './SeatButton'
 import { SeatLegend } from './SeatLegend'
@@ -40,73 +39,112 @@ export function AuditoriumMap({
   })
 
   return (
-    <section id={id} className="scroll-mt-24 rounded-2xl border border-[#1f1b16]/10 bg-[#faf8f5] p-4 sm:p-6">
-      <div className="mb-6">
-        <p className="text-xs text-[#7b7266]">Auditorium seating</p>
-        <h2 className="mt-1 font-display text-2xl tracking-[-0.02em] text-[#1f1b16] sm:text-3xl">
-          Choose your seats
-        </h2>
-      </div>
-
-      {loading ? (
-        <SeatMapSkeleton />
-      ) : seats.length === 0 ? (
-        <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 text-center">
-          <AlertCircle className="h-6 w-6 text-[#7b7266]" aria-hidden="true" />
-          <p className="max-w-sm text-sm text-[#5e554a]">
-            {error || 'Seats could not be loaded. Please refresh the page or try again shortly.'}
+    <section
+      id={id}
+      className="scroll-mt-28 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141112] p-4 sm:p-6"
+    >
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">Auditorium seating</p>
+          <h2 className="mt-3 font-display text-[clamp(1.8rem,3vw,2.6rem)] tracking-[-0.02em] text-ivory">
+            Choose your seats
+          </h2>
+          <p className="mt-2 max-w-md text-[12px] text-oatmeal/50">
+            Rows A and B are reserved for VIP guests and the Viscom technical crew.
           </p>
         </div>
-      ) : (
-        <ZoomWrapper className={`mx-auto w-full ${compact ? 'max-w-3xl' : 'max-w-4xl'}`}>
-          <div className="mx-auto min-w-[640px] px-2 pb-2 pt-4 sm:min-w-[720px]">
-            <StageBar />
-            <div className="space-y-2">
-              {rows.map(({ row, left, right }, rowIndex) => (
-                <motion.div
-                  key={row}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: rowIndex * 0.03, ease: [0.22, 1, 0.36, 1] }}
-                  className="flex items-center justify-center gap-2"
-                >
-                  <span className="w-4 text-center font-mono text-[11px] text-[#7b7266]">{row}</span>
-                  <div className="flex gap-2">
-                    {left.map((seat) => (
-                      <SeatButton
-                        key={seat.id}
-                        seat={seat}
-                        selected={selectedIds.includes(seat.id)}
-                        sessionId={sessionId}
-                        onToggle={onToggle}
-                        compact={compact}
-                      />
-                    ))}
-                  </div>
-                  <div className="mx-2 w-8 border-y border-dashed border-[#1f1b16]/15" aria-hidden="true" />
-                  <div className="flex gap-2">
-                    {right.map((seat) => (
-                      <SeatButton
-                        key={seat.id}
-                        seat={seat}
-                        selected={selectedIds.includes(seat.id)}
-                        sessionId={sessionId}
-                        onToggle={onToggle}
-                        compact={compact}
-                      />
-                    ))}
-                  </div>
-                  <span className="w-4 text-center font-mono text-[11px] text-[#7b7266]">{row}</span>
-                </motion.div>
-              ))}
-            </div>
-            <SeatLegend />
-            <p className="mt-6 text-center text-xs text-[#7b7266]">
-              Scroll to zoom · drag to pan · tap a seat to select
+        <div className="flex flex-wrap items-center gap-4 text-[12px] text-oatmeal/55">
+          <span className="inline-flex items-center gap-1.5">
+            <Armchair className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+            {TOTAL_SEATS} seats
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Rows3 className="h-3.5 w-3.5 text-champagne/70" aria-hidden="true" />
+            Rows A–J
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true" />
+            Live
+          </span>
+        </div>
+      </div>
+
+      <p className="mb-3 text-[12px] text-oatmeal/50 sm:hidden">
+        Drag the map sideways to see all 14 seats in a row.
+      </p>
+
+      <div
+        className="overflow-hidden rounded-xl border border-white/[0.06] bg-[#0d0b0c] p-2 sm:p-5"
+        style={{ containerType: 'inline-size' }}
+      >
+        {loading ? (
+          <SeatMapSkeleton />
+        ) : seats.length === 0 ? (
+          <div className="flex min-h-[320px] flex-col items-center justify-center gap-3 text-center">
+            <AlertCircle className="h-6 w-6 text-oatmeal/40" aria-hidden="true" />
+            <p className="max-w-sm text-sm text-oatmeal/55">
+              {error || 'Seats could not be loaded. Please refresh the page or try again shortly.'}
             </p>
           </div>
-        </ZoomWrapper>
-      )}
+        ) : (
+          <>
+            <ZoomWrapper className={`relative mx-auto w-full ${compact ? 'max-w-3xl' : 'max-w-4xl'}`}>
+              <div className="mx-auto w-full px-0 pb-2 pt-4 sm:px-2">
+                <StageBar />
+                <div className="space-y-[clamp(4px,0.9cqw,8px)]">
+                  {rows.map(({ row, left, right }) => (
+                    <div
+                      key={row}
+                      className="flex items-center justify-center gap-[clamp(2px,0.5cqw,8px)]"
+                    >
+                      <span className="w-3.5 text-center font-mono text-[11px] text-champagne/40">
+                        {row}
+                      </span>
+                      <div className="flex gap-[clamp(2px,0.5cqw,7px)]">
+                        {left.map((seat) => (
+                          <SeatButton
+                            key={seat.id}
+                            seat={seat}
+                            selected={selectedIds.includes(seat.id)}
+                            sessionId={sessionId}
+                            onToggle={onToggle}
+                            compact={compact}
+                          />
+                        ))}
+                      </div>
+                      <div
+                        className="relative mx-[clamp(3px,0.7cqw,8px)] flex h-[clamp(18px,3.5cqw,32px)] w-[clamp(10px,2cqw,32px)] items-center justify-center"
+                        aria-hidden="true"
+                      >
+                        <span className="h-px w-full bg-white/10" />
+                      </div>
+                      <div className="flex gap-[clamp(2px,0.5cqw,7px)]">
+                        {right.map((seat) => (
+                          <SeatButton
+                            key={seat.id}
+                            seat={seat}
+                            selected={selectedIds.includes(seat.id)}
+                            sessionId={sessionId}
+                            onToggle={onToggle}
+                            compact={compact}
+                          />
+                        ))}
+                      </div>
+                      <span className="w-3.5 text-center font-mono text-[11px] text-champagne/40">
+                        {row}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </ZoomWrapper>
+            <SeatLegend />
+            <p className="mt-4 text-center text-[11px] text-oatmeal/40">
+              Pinch or scroll to zoom · drag to pan · tap a seat to select
+            </p>
+          </>
+        )}
+      </div>
     </section>
   )
 }

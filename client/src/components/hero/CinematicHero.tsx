@@ -1,102 +1,90 @@
-import { motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, MapPin, Ticket } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useBooking } from '../../context/BookingContext'
 import { eventSubtitle } from '../../lib/format'
 import { EventStrip } from './EventStrip'
 import { TicketPreview } from './TicketPreview'
 
-const heroContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: { staggerChildren: 0.08, delayChildren: 0.05 },
-  },
-}
-
-const heroItem = {
-  hidden: { opacity: 0, y: 14 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
-  },
-}
-
 export function CinematicHero() {
   const navigate = useNavigate()
   const { event, loading } = useBooking()
 
+  const scrollToSeats = () => {
+    document.getElementById('seat-plan')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
   return (
-    <section id="top" className="relative overflow-hidden bg-white">
-      <div className="section-shell flex min-h-[calc(100vh-64px)] flex-col justify-center py-16 lg:py-20">
-        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
-          <motion.div
-            variants={heroContainer}
-            initial="hidden"
-            animate="visible"
-            className="max-w-xl"
-          >
-            <motion.p variants={heroItem} className="text-sm text-[#7b7266]">
-              Avichi College of Arts and Science
-            </motion.p>
-            <motion.h1
-              variants={heroItem}
-              className="mt-4 font-display text-4xl leading-[1.08] tracking-[-0.02em] text-[#1f1b16] sm:text-5xl lg:text-[56px]"
-            >
-              Choose your seat for the AC Theatre
-            </motion.h1>
-            <motion.p variants={heroItem} className="mt-6 max-w-lg font-display text-xl text-[#5e554a]">
-              {eventSubtitle(event)}
-            </motion.p>
-            <motion.p variants={heroItem} className="mt-4 max-w-lg text-sm leading-relaxed text-[#5e554a]">
-              Select a seat, add your details, and keep the QR ticket ready for the entrance
-            </motion.p>
-            <motion.div variants={heroItem}>
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.02, y: -1 }}
-                whileTap={{ scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 25 }}
-                onClick={() => navigate('/book')}
-                className="group mt-8 inline-flex items-center gap-2 rounded-lg bg-plum px-5 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-plum-deep"
-              >
-                Book seats
-                <ArrowRight
-                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+    <section id="top" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden">
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <img
+          src="/images/hero-stage.jpg"
+          alt=""
+          className="h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-[#0f0d0e]/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0f0d0e] via-[#0f0d0e]/70 to-[#0f0d0e]/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0f0d0e] via-transparent to-[#0f0d0e]/50" />
+      </div>
+
+      <div className="section-shell relative z-10 flex flex-1 flex-col justify-center pb-12 pt-32 sm:pt-36">
+        <div className="grid items-end gap-12 lg:grid-cols-[1.08fr_0.62fr] lg:gap-16">
+          <div className="max-w-3xl">
+            <p className="eyebrow">Avichi College of Arts and Science · AC Theatre</p>
+
+            <h1 className="mt-6 max-w-2xl font-display text-[clamp(2.9rem,7.4vw,5.9rem)] leading-[0.98] tracking-[-0.035em] text-ivory">
+              An evening at the AC Theatre begins with your seat
+            </h1>
+
+            <p className="mt-7 max-w-xl text-[15px] leading-relaxed text-oatmeal/70">
+              Choose a seat from the live plan, hold it for five minutes, and arrive with a QR e-ticket
+              already on your phone. Entry is free. {event ? eventSubtitle(event) : ''}
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => navigate('/book')} className="btn-primary group">
+                <Ticket className="h-4 w-4" aria-hidden="true" />
+                Reserve a seat
+                <ArrowUpRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   aria-hidden="true"
                 />
-              </motion.button>
-            </motion.div>
-            <motion.p variants={heroItem} className="mt-4 text-xs text-[#7b7266]">
-              Seats are held for five minutes while you book
-            </motion.p>
-          </motion.div>
+              </button>
+              <button type="button" onClick={scrollToSeats} className="btn-secondary">
+                <MapPin className="h-4 w-4 text-champagne/80" aria-hidden="true" />
+                See the seat plan
+              </button>
+            </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 18, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="relative flex justify-center lg:justify-end"
-          >
-            <motion.div
-              aria-hidden="true"
-              animate={{ opacity: [0.35, 0.6, 0.35], scale: [0.96, 1.04, 0.96] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute inset-4 -z-10 rounded-full bg-plum/10 blur-3xl"
-            />
+            <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-oatmeal/55">
+              <span>Free entry</span>
+              <span aria-hidden="true" className="text-oatmeal/25">·</span>
+              <span>140 seats</span>
+              <span aria-hidden="true" className="text-oatmeal/25">·</span>
+              <span>Five-minute hold</span>
+              <span aria-hidden="true" className="text-oatmeal/25">·</span>
+              <span>Instant e-ticket</span>
+            </p>
+          </div>
+
+          <div className="hidden justify-end lg:flex">
             <TicketPreview event={event} />
-          </motion.div>
+          </div>
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-16"
-        >
+        <div className="mt-14">
           <EventStrip event={event} loading={loading} />
-        </motion.div>
+        </div>
+
+        <div className="mt-6 flex items-center justify-between gap-4 text-[12px] text-oatmeal/45">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true" />
+            Booking open
+          </span>
+          <span className="hidden items-center gap-2 sm:inline-flex">
+            Scroll to see the room
+            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
+        </div>
       </div>
     </section>
   )

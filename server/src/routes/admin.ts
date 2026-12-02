@@ -19,9 +19,16 @@ import {
 export const adminRouter = Router();
 
 const TOKEN_TTL = '7d';
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 10;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
 function jwtSecret(): string {
   return process.env.JWT_SECRET || 'avichi-dev-secret-change-me';
+}
+
+function loginKey(req: Request): string {
+  return req.ip || req.socket.remoteAddress || 'unknown';
 }
 
 export function requireAdmin(req: Request, _res: Response, next: NextFunction): void {
@@ -49,12 +56,26 @@ adminRouter.post('/login', (req, res) => {
 
   if (!username || !password) throw new ApiError(400, 'Username and password are required');
 
+  const key = loginKey(req);
+  const now = Date.now();
+  let attempt = loginAttempts.get(key);
+  if (!attempt || attempt.resetAt <= now) {
+    attempt = { count: 0, resetAt: now + LOGIN_WINDOW_MS };
+    loginAttempts.set(key, attempt);
+  }
+  if (attempt.count >= MAX_LOGIN_ATTEMPTS) {
+    throw new ApiError(429, 'Too many sign-in attempts. Try again in a few minutes.');
+  }
+
   const admin = db.prepare('SELECT * FROM admins WHERE username = ?').get(username) as
     | AdminRecord
     | undefined;
   if (!admin || !bcrypt.compareSync(password, admin.password_hash)) {
+    attempt.count += 1;
     throw new ApiError(401, 'Invalid username or password');
   }
+
+  loginAttempts.delete(key);
 
   const token = jwt.sign({ id: admin.id, username: admin.username }, jwtSecret(), {
     expiresIn: TOKEN_TTL,
