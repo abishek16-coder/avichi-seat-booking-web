@@ -1,6 +1,7 @@
 import { Search, Users } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { bookingSeatIds, formatDate } from '../../lib/format'
+import { api } from '../../lib/api'
 import { SEAT_ROWS, type Booking } from '../../types'
 
 type CategoryFilter = 'all' | 'general' | 'vip' | 'tech'
@@ -21,9 +22,11 @@ function bookingCategory(booking: Booking): Exclude<CategoryFilter, 'all'> {
 export function BookingsTable({
   bookings,
   onFiltersChange,
+  onChanged,
 }: {
   bookings: Booking[]
   onFiltersChange?: (filters: BookingFilters) => void
+  onChanged?: () => void
 }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState<CategoryFilter>('all')
@@ -99,6 +102,7 @@ export function BookingsTable({
               <th className="whitespace-nowrap px-3 py-3">Seats</th>
               <th className="whitespace-nowrap px-3 py-3">Category</th>
               <th className="whitespace-nowrap px-3 py-3">Created</th>
+              <th className="whitespace-nowrap px-3 py-3">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -115,6 +119,7 @@ export function BookingsTable({
                     {categoryValue === 'tech' ? 'Tech / Viscom' : categoryValue === 'vip' ? 'VIP' : 'General'}
                   </td>
                   <td className="px-3 py-3 text-xs text-oatmeal/40 tabular-nums">{created ? formatDate(typeof created === 'number' ? new Date(created).toISOString() : created) : '—'}</td>
+                  <td className="px-3 py-3"><button type="button" className="rounded-md border border-red-400/30 px-3 py-1.5 text-xs text-red-300 hover:bg-red-400/10" onClick={() => { if (window.confirm(`Cancel booking ${booking.id}? Seats will be freed.`)) void api.adminCancelBooking(booking.id).then(() => onChanged?.()) }}>Cancel</button></td>
                 </tr>
               )
             })}

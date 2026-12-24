@@ -106,7 +106,7 @@ export function AdminPage() {
         </div>
 
         <div className="mt-6">
-          <BookingsTable bookings={bookings} onFiltersChange={setFilters} />
+          <BookingsTable bookings={bookings} onFiltersChange={setFilters} onChanged={refresh} />
         </div>
 
         <p className="mt-8 flex items-center gap-2 border-t border-white/10 pt-4 text-[11px] text-oatmeal/40">

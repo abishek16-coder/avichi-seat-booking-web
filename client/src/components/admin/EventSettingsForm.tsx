@@ -1,4 +1,4 @@
-import { Eye, EyeOff, Loader2, Save } from 'lucide-react'
+import { Loader2, Save } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ApiError } from '../../lib/api'
 import type { EventInfo } from '../../types'
@@ -16,7 +16,6 @@ type FormState = {
   event_time: string
   venue: string
   max_seats_per_booking: string
-  vip_access_code: string
 }
 
 function toFormState(event: EventInfo | null): FormState {
@@ -27,14 +26,12 @@ function toFormState(event: EventInfo | null): FormState {
     event_time: typeof event?.event_time === 'string' ? event.event_time : '',
     venue: event?.venue ?? '',
     max_seats_per_booking: String(event?.max_seats_per_booking ?? 6),
-    vip_access_code: event?.vip_access_code ?? '',
   }
 }
 
 export function EventSettingsForm({ event, onSaved }: EventSettingsFormProps) {
   const { showToast } = useToast()
   const [form, setForm] = useState<FormState>(() => toFormState(event))
-  const [showCode, setShowCode] = useState(false)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => setForm(toFormState(event)), [event])
@@ -113,28 +110,7 @@ export function EventSettingsForm({ event, onSaved }: EventSettingsFormProps) {
             className="field-input font-mono tabular-nums"
           />
         </div>
-        <div>
-          <label htmlFor="event-vip-code" className="field-label">VIP access code</label>
-          <div className="relative">
-            <input
-              id="event-vip-code"
-              type={showCode ? 'text' : 'password'}
-              value={form.vip_access_code}
-              onChange={(e) => update('vip_access_code', e.target.value)}
-              className="field-input pr-12 font-mono"
-              placeholder="e.g. AVICHI-VIP"
-              autoComplete="off"
-            />
-            <button
-              type="button"
-              onClick={() => setShowCode((current) => !current)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-2 text-champagne/50 transition-colors hover:bg-white/10 hover:text-ivory"
-              aria-label={showCode ? 'Hide VIP access code' : 'Show VIP access code'}
-            >
-              {showCode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
+        <p className="text-xs text-oatmeal/50 self-end pb-3">VIP code is set in server environment variables.</p>
 
         <div className="flex items-center justify-end gap-3 sm:col-span-2">
           <p className="mr-auto text-[11px] text-oatmeal/40">Free entry · no pricing configuration</p>

@@ -36,7 +36,7 @@ export function AdminLogin() {
     <main className="relative isolate flex min-h-[100svh] items-center overflow-hidden py-24">
       <img src="/images/projector.jpg" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-60" />
       <div className="absolute inset-0 -z-10 bg-[#0f0d0e]/80" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0f0d0e] via-[#0f0d0e]/70 to-[#0f0d0e]/30" />
+      <div className="absolute inset-0 -z-10 bg-black/60" />
 
       <div className="section-shell relative w-full">
         <div className="grid items-center gap-12 lg:grid-cols-[1fr_420px]">

@@ -10,9 +10,8 @@ export interface Seat {
   number: number
   category: SeatCategory | string
   status: SeatStatus | string
-  held_by?: string | null
+  heldByMe?: boolean
   held_until?: string | null
-  booked_by?: string | null
   label?: string
 }
 
@@ -23,7 +22,6 @@ export interface EventInfo {
   event_time?: string
   venue?: string
   max_seats_per_booking?: number
-  vip_access_code?: string
   description?: string
   [key: string]: unknown
 }

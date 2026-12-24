@@ -169,7 +169,8 @@ export const api = {
   },
 
   getSeats: async (signal?: AbortSignal): Promise<Seat[]> => {
-    const payload = await request<unknown>('/seats', { signal })
+    const { getSessionId } = await import('./session')
+    const payload = await request<unknown>(`/seats?sessionId=${encodeURIComponent(getSessionId())}`, { signal })
     const unwrapped = unwrap<unknown>(payload)
     if (Array.isArray(unwrapped)) return unwrapped as Seat[]
     if (unwrapped && typeof unwrapped === 'object') {
@@ -199,10 +200,6 @@ export const api = {
     return booking
   },
 
-  getBooking: async (id: string, signal?: AbortSignal): Promise<Booking> => {
-    const payload = await request<unknown>(`/bookings/${encodeURIComponent(id)}`, { signal })
-    return bookingFromPayload(unwrap<unknown>(payload))
-  },
 
   adminLogin: async (username: string, password: string): Promise<string> => {
     const payload = await request<unknown>('/admin/login', {
@@ -261,6 +258,10 @@ export const api = {
   adminEvent: async (signal?: AbortSignal): Promise<EventInfo> => {
     const payload = await request<unknown>('/admin/event', { signal, auth: true })
     return unwrap<EventInfo>(payload)
+  },
+
+  adminCancelBooking: async (id: string): Promise<void> => {
+    await request(`/admin/bookings/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: {}, auth: true })
   },
 
   adminExport: async (
