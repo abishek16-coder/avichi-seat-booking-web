@@ -22,8 +22,8 @@ export function CinematicHero() {
           className="h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-[#0f0d0e]/60" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0f0d0e] via-[#0f0d0e]/70 to-[#0f0d0e]/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0f0d0e] via-transparent to-[#0f0d0e]/50" />
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-black/60" />
       </div>
 
       <div className="section-shell relative z-10 flex flex-1 flex-col justify-center pb-12 pt-32 sm:pt-36">

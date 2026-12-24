@@ -7,7 +7,7 @@ function createId(): string {
   return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 }
 
-/** A stable per-tab booking identity used for holds and socket rooms. */
+/** A stable per-tab booking identity used for holds. */
 export function getSessionId(): string {
   try {
     const existing = sessionStorage.getItem(SESSION_KEY)

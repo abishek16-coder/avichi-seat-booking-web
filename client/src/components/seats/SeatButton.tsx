@@ -19,7 +19,7 @@ export function SeatButton({ seat, selected, sessionId, onToggle, compact = fals
   const isVip = category === 'vip'
   const isTech = category === 'tech'
   const isReserved = isVip || isTech
-  const heldByOther = Boolean(seat.held_by && String(seat.held_by) !== sessionId)
+  const heldByOther = status === 'held' && !seat.heldByMe
   const disabled = !isSeatSelectable(seat, sessionId)
 
   const visual = selected
@@ -57,11 +57,11 @@ export function SeatButton({ seat, selected, sessionId, onToggle, compact = fals
         onClick={() => onToggle(seat)}
         className={`relative grid place-items-center rounded-t-lg rounded-b-sm border font-semibold tabular-nums shadow-[inset_0_1px_0_rgba(244,239,231,0.12)] transition-colors duration-150 disabled:cursor-not-allowed ${
           compact
-            ? 'h-[clamp(24px,3.4cqw,28px)] w-[clamp(24px,3.4cqw,28px)] text-[11px]'
-            : 'h-[clamp(24px,4.4cqw,34px)] w-[clamp(24px,4.4cqw,34px)] text-[11px]'
+            ? 'h-9 w-9 text-[11px]'
+            : 'h-10 w-10 text-[11px] sm:h-11 sm:w-11'
         } ${visual}`}
       >
-        {seat.number}
+        <span aria-hidden="true">{selected ? '✓' : isBooked ? '✕' : heldByOther ? '◐' : isBlocked ? '—' : seat.number}</span>
       </button>
     </Tooltip>
   )

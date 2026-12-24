@@ -11,7 +11,6 @@ import { api, ApiError } from '../lib/api'
 import { getSessionId } from '../lib/session'
 import { DEFAULT_MAX_SEATS, type Booking, type EventInfo, type Seat } from '../types'
 import { useToast } from '../components/ui/Toast'
-import { useSocket } from './SocketContext'
 
 type BookingContextValue = {
   event: EventInfo | null
@@ -36,11 +35,11 @@ type BookingContextValue = {
 
 const BookingContext = createContext<BookingContextValue | null>(null)
 
-export function isSeatSelectable(seat: Seat, sessionId: string): boolean {
+export function isSeatSelectable(seat: Seat, _sessionId?: string): boolean {
   const status = String(seat.status ?? 'available').toLowerCase()
   const category = String(seat.category ?? 'general').toLowerCase()
   if (category === 'blocked' || status === 'blocked' || status === 'booked') return false
-  if (seat.held_by && String(seat.held_by) !== sessionId) return false
+  if (status === 'held' && !seat.heldByMe) return false
   return true
 }
 
@@ -52,18 +51,8 @@ function readHeldUntil(payload: unknown): string | null {
   return null
 }
 
-function extractSeatArray(payload: unknown): Seat[] | null {
-  if (Array.isArray(payload)) return payload as Seat[]
-  if (payload && typeof payload === 'object') {
-    const record = payload as Record<string, unknown>
-    if (Array.isArray(record.seats)) return record.seats as Seat[]
-  }
-  return null
-}
-
 export function BookingProvider({ children }: { children: ReactNode }) {
   const { showToast } = useToast()
-  const { subscribe } = useSocket()
   const sessionId = useMemo(() => getSessionId(), [])
 
   const [event, setEvent] = useState<EventInfo | null>(null)
@@ -127,33 +116,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     void refresh()
   }, [refresh])
 
-  useEffect(() => {
-    const updateSeats = (payload: unknown) => {
-      const next = extractSeatArray(payload)
-      if (!next) return
-      setSeats((current) => {
-        const byId = new Map(current.map((seat) => [seat.id, seat]))
-        next.forEach((seat) => byId.set(seat.id, seat))
-        return Array.from(byId.values())
-      })
-    }
-    const updateEvent = (payload: unknown) => {
-      if (payload && typeof payload === 'object') setEvent(payload as EventInfo)
-    }
-    const refreshNow = () => void refreshSeats()
-
-    const unsubscribers = [
-      // The server emits `seat:update`; the plurals are kept as defensive aliases.
-      subscribe('seat:update', updateSeats),
-      subscribe('seats:update', updateSeats),
-      subscribe('seats:changed', updateSeats),
-      subscribe('hold:expired', updateSeats),
-      subscribe('hold:released', refreshNow),
-      subscribe('booking:created', refreshNow),
-      subscribe('event:update', updateEvent),
-    ]
-    return () => unsubscribers.forEach((unsubscribe) => unsubscribe())
-  }, [subscribe, refreshSeats])
+  useEffect(() => { const id = setInterval(() => { void api.getSeats().then(setSeats).catch(() => undefined) }, 4000); return () => clearInterval(id) }, [])
 
   const selectedSeats = useMemo(
     () => selectedIds.map((id) => seats.find((seat) => seat.id === id)).filter((seat): seat is Seat => Boolean(seat)),
@@ -214,7 +177,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
           setSeats((current) =>
             current.map((seat) =>
               selectedIds.includes(seat.id)
-                ? { ...seat, status: 'held', held_by: sessionId, held_until: until ?? seat.held_until }
+                ? { ...seat, status: 'held', heldByMe: true, held_until: until ?? seat.held_until }
                 : seat,
             ),
           )

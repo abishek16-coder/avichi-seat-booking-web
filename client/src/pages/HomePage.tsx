@@ -51,7 +51,7 @@ export function HomePage() {
         <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           <div className="photo-frame aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5]">
             <img src="/images/auditorium.jpg" alt="Red velvet seats inside the AC Theatre" loading="lazy" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0f0d0e] via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-black/60" />
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
               <div>
                 <p className="text-[11px] text-champagne/80">The house</p>
